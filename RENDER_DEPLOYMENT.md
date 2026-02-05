@@ -95,16 +95,17 @@ Click **"Environment"** tab and add these variables:
 ```
 PORT=5000
 NODE_ENV=production
-MONGO_URI=mongodb+srv://javajuma:Jakes1234%3F@jakes.5imdy.mongodb.net/insuranceApp?retryWrites=true&w=majority&appName=jakes
-JWT_SECRET=G7v#9xQ2mLp!5rTd8kHz$1wAsU4bVnYc
+MONGO_URI=your_mongodb_connection_string_here
+JWT_SECRET=your_jwt_secret_key_here
 JWT_EXPIRES_IN=7d
-CLERK_SECRET_KEY=sk_test_43FZh8EEHeNdXk9imZFwbtUvJEtUFlTT8nxBJXzb2D
+CLERK_SECRET_KEY=your_clerk_secret_key_here
 ```
 
 **⚠️ IMPORTANT:** 
 - Copy these from your local `.env` file
 - Never commit these to GitHub
 - Keep them secure in Render's dashboard
+- Use the actual values from your `.env` file
 
 #### 3.5 Deploy
 
