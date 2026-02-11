@@ -398,3 +398,127 @@ export const generatePolicyReport = async (
     res.status(500).json({ message: "Internal server error" });
   }
 };
+
+// -------------------- Generate Customer Report with All Policies --------------------
+export const generateCustomerReport = async (
+  req: AuthenticatedRequest,
+  res: Response
+) => {
+  try {
+    const admin = req.admin;
+    if (!admin) return res.status(404).json({ message: "Admin not found" });
+
+    const { customerId } = req.params;
+
+    // Get customer
+    const customer = await Customer.findOne({
+      _id: customerId,
+      adminId: admin._id,
+    });
+
+    if (!customer) {
+      return res.status(404).json({ message: "Customer not found" });
+    }
+
+    // Get all policies for this customer
+    const policies = await Policy.find({
+      customerId: customer._id,
+      adminId: admin._id,
+    }).sort({ policyEndDate: 1 });
+
+    if (policies.length === 0) {
+      return res.status(404).json({ message: "No policies found for this customer" });
+    }
+
+    const doc = new PDFDocument({ margin: 50 });
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename=${customer.name.replace(/\s+/g, "_")}_Complete_Report.pdf`
+    );
+
+    doc.pipe(res);
+
+    // Header
+    doc
+      .fontSize(24)
+      .fillColor("#1A5F7A")
+      .text("Insurance Portfolio Report", { align: "center" })
+      .moveDown();
+
+    // Customer Information
+    doc
+      .fontSize(16)
+      .fillColor("#000")
+      .text("Customer Information", { underline: true })
+      .moveDown(0.5);
+
+    doc.fontSize(12);
+    doc.text(`Name: ${customer.name}`);
+    doc.text(`Email: ${customer.email}`);
+    doc.text(`Phone: ${customer.phoneNumber}`);
+    doc.text(`Report Date: ${new Date().toDateString()}`);
+    doc.moveDown();
+
+    // Summary
+    const totalPremium = policies.reduce((sum, p) => sum + p.premiumAmount, 0);
+    doc
+      .fontSize(14)
+      .fillColor("#1A5F7A")
+      .text("Portfolio Summary", { underline: true })
+      .moveDown(0.5);
+
+    doc.fontSize(12).fillColor("#000");
+    doc.text(`Total Active Policies: ${policies.length}`);
+    doc.text(`Total Annual Premium: KES ${totalPremium.toLocaleString()}`);
+    doc.moveDown();
+
+    // Policies Details
+    doc
+      .fontSize(16)
+      .fillColor("#1A5F7A")
+      .text("Policy Details", { underline: true })
+      .moveDown(0.5);
+
+    policies.forEach((policy, index) => {
+      doc.fontSize(14).fillColor("#000").text(`Policy ${index + 1}`, { underline: true });
+      doc.fontSize(11).moveDown(0.3);
+      
+      doc.text(`Insurance Type: ${policy.insuranceType}`);
+      doc.text(`Insurance Company: ${policy.insuranceCompany}`);
+      doc.text(`Policy Number: ${policy.policyNumber}`);
+      doc.text(`Start Date: ${new Date(policy.policyStartDate).toDateString()}`);
+      doc.text(`End Date: ${new Date(policy.policyEndDate).toDateString()}`);
+      doc.text(`Premium Amount: KES ${policy.premiumAmount.toLocaleString()}`);
+      
+      // Calculate days until expiry
+      const today = new Date();
+      const endDate = new Date(policy.policyEndDate);
+      const daysUntilExpiry = Math.ceil((endDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+      
+      if (daysUntilExpiry < 0) {
+        doc.fillColor("#E53935").text(`Status: EXPIRED (${Math.abs(daysUntilExpiry)} days ago)`);
+      } else if (daysUntilExpiry <= 30) {
+        doc.fillColor("#F57C00").text(`Status: Expiring Soon (${daysUntilExpiry} days)`);
+      } else {
+        doc.fillColor("#2E7D32").text(`Status: Active (${daysUntilExpiry} days remaining)`);
+      }
+      
+      doc.fillColor("#000").moveDown();
+    });
+
+    // Footer
+    doc
+      .fontSize(10)
+      .fillColor("#666")
+      .text(
+        "This is a computer-generated report. For any queries, please contact your insurance agent.",
+        { align: "center" }
+      );
+
+    doc.end();
+  } catch (error) {
+    console.error("❌ Error generating customer report:", error);
+    res.status(500).json({ message: "Internal server error" });
+  }
+};
