@@ -35,9 +35,9 @@ Copy these **exact values** from your local `.env` file and paste them into Rend
 **Value:** Copy from your `.env` file  
 **Example format:** `mongodb+srv://username:password@cluster.mongodb.net/database?retryWrites=true&w=majority`
 
-**Your actual value from .env:**
+**Example:**
 ```
-mongodb+srv://javajuma:Jakes1234%3F@jakes.5imdy.mongodb.net/insuranceApp?retryWrites=true&w=majority&appName=jakes
+mongodb+srv://YOUR_USERNAME:YOUR_PASSWORD@YOUR_CLUSTER.mongodb.net/YOUR_DATABASE?retryWrites=true&w=majority
 ```
 
 ⚠️ **IMPORTANT:** 
@@ -51,9 +51,9 @@ mongodb+srv://javajuma:Jakes1234%3F@jakes.5imdy.mongodb.net/insuranceApp?retryWr
 **Key:** `JWT_SECRET`  
 **Value:** Copy from your `.env` file (without quotes)
 
-**Your actual value from .env:**
+**Example:** (Generate your own secure random string)
 ```
-G7v#9xQ2mLp!5rTd8kHz$1wAsU4bVnYc
+YOUR_SECURE_RANDOM_STRING_HERE
 ```
 
 ⚠️ **Note:** Remove the quotes when pasting into Render
@@ -69,11 +69,11 @@ G7v#9xQ2mLp!5rTd8kHz$1wAsU4bVnYc
 
 ### 6. CLERK_SECRET_KEY (If using Clerk)
 **Key:** `CLERK_SECRET_KEY`  
-**Value:** Copy from your `.env` file
+**Value:** Copy from Clerk Dashboard > API Keys
 
-**Your actual value from .env:**
+**Example:**
 ```
-sk_test_43FZh8EEHeNdXk9imZFwbtUvJEtUFlTT8nxBJXzb2D
+sk_test_YOUR_CLERK_SECRET_KEY_HERE
 ```
 
 ---
@@ -90,16 +90,16 @@ Key: NODE_ENV
 Value: production
 
 Key: MONGO_URI
-Value: mongodb+srv://javajuma:Jakes1234%3F@jakes.5imdy.mongodb.net/insuranceApp?retryWrites=true&w=majority&appName=jakes
+Value: <YOUR_MONGODB_CONNECTION_STRING>
 
 Key: JWT_SECRET
-Value: G7v#9xQ2mLp!5rTd8kHz$1wAsU4bVnYc
+Value: <YOUR_JWT_SECRET>
 
 Key: JWT_EXPIRES_IN
 Value: 7d
 
 Key: CLERK_SECRET_KEY
-Value: sk_test_43FZh8EEHeNdXk9imZFwbtUvJEtUFlTT8nxBJXzb2D
+Value: <YOUR_CLERK_SECRET_KEY>
 ```
 
 ---
@@ -122,7 +122,7 @@ Value: sk_test_43FZh8EEHeNdXk9imZFwbtUvJEtUFlTT8nxBJXzb2D
 │ [Add]                                           │
 │                                                 │
 │ Key: MONGO_URI                                  │
-│ Value: mongodb+srv://javajuma:Jakes1234%3F@... │
+│ Value: <YOUR_MONGODB_URI>                      │
 │ [Add]                                           │
 │                                                 │
 │ ... (continue for all variables)                │
